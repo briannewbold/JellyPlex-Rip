@@ -1,6 +1,6 @@
 [Desktop Entry]
 Type=Application
-Name=Discport
+Name=JellyPlex Rip
 Comment=Rip optical discs and track verified transfers
 Exec=discport
 Icon=discport
@@ -8,5 +8,5 @@ Terminal=false
 Categories=AudioVideo;
 StartupWMClass=discport
 Keywords=MakeMKV;DVD;Blu-ray;Transfers;JellyPlex;
-Name[da]=Discport
+Name[da]=JellyPlex Rip
 Comment[da]=Kopiér diske og følg overførsler

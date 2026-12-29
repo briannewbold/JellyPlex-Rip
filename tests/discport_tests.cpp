@@ -169,6 +169,19 @@ class DiscportTests : public QObject {
 private slots:
     void initTestCase() { qputenv("DISCPORT_TEST","1"); QQuickStyle::setStyle("Material"); }
 
+    void activityTracksChanges() {
+        Backend backend;
+        const auto status = R"({"drives":[{"drive":"sr0","stage":"Scanning"}]})";
+        backend.update("status",status);
+        backend.update("queue",R"({"queue":[{"name":"Movie","sent":0}]})");
+        backend.update("status",status);
+        backend.update("queue",R"({"queue":[{"name":"Movie","sent":10}]})");
+        QCOMPARE(backend.activity()->rowCount(),2);
+        backend.update("queue",R"({"queue":[],"verified":1})");
+        QCOMPARE(backend.activity()->rowCount(),4);
+        QVERIFY(backend.activity()->stringList().last().endsWith("Left queue  Movie"));
+    }
+
     void stateMerges() {
         Backend backend;
         backend.update("status",R"({"running":true})");
@@ -391,6 +404,20 @@ private slots:
 
         QVERIFY(item(window->contentItem(), "brand"));
         backend.update("status",R"({"drives":[{"drive":"/dev/sr0","stage":"Rescue?"}]})");
+        backend.update("status",R"({"drives":[{"drive":"sr0","stage":"Recovering disc","message":"Creating temporary ISO","isoTotal":4000000000,"fraction":0.25,"isoStats":"1 of 4 GB written","isoDetail":"First pass ETA 0:05:00"}]})");
+        auto *progress = item(window->contentItem(), "isoProgress");
+        QVERIFY(progress && progress->isVisible());
+        QVERIFY(progress->property("text").toString().contains("25.0%"));
+        QVERIFY(progress->property("text").toString().contains("0:05:00"));
+        auto *toggle = item(window->contentItem(), "activityToggle");
+        auto *log = item(window->contentItem(), "activityLog");
+        QVERIFY(toggle && log && !log->isVisible());
+        for (int n = 0; n < 40; ++n)
+            backend.update("queue", QByteArray("{\"verified\":") + QByteArray::number(n) + "}");
+        toggle->setProperty("checked", true);
+        QTRY_VERIFY(log->isVisible() && log->property("contentY").toDouble() > 0);
+        toggle->setProperty("checked", false);
+        QVERIFY(!log->isVisible());
         auto *dest = window->findChild<QObject *>("destination");
         QTest::keyClick(window, Qt::Key_D);
         QTRY_VERIFY(dest->property("opened").toBool());

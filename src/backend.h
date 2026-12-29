@@ -1,4 +1,5 @@
 #pragma once
+#include <QStringListModel>
 #include <QObject>
 #include <QFileSystemWatcher>
 #include <QVariantMap>
@@ -6,9 +7,11 @@
 
 class Backend : public QObject {
     Q_OBJECT
+    Q_PROPERTY(QStringListModel* activity READ activity CONSTANT)
     Q_PROPERTY(QVariantMap state READ state NOTIFY changed)
     Q_PROPERTY(QString error READ error NOTIFY changed)
 public:
+    QStringListModel *activity() { return &log; }
     explicit Backend(QObject *parent = nullptr);
     QVariantMap state() const { return data; }
     QString error() const { return errors.values().join("\n"); }
@@ -17,6 +20,9 @@ public:
 signals:
     void changed();
 private:
+    QStringListModel log;
+    void appendActivity(const QString &message);
+    void recordChanges(const QVariantMap &next);
     QFileSystemWatcher watcher;
     QVariantMap data;
     QMap<QString,QString> errors;

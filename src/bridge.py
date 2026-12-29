@@ -2,13 +2,35 @@
 import json, os, runpy, shutil, subprocess, sys, time
 from pathlib import Path
 
-bin_dir = Path.home()/'.local/bin'
+base = Path('/opt/jellyplex')
+if (base/'monitor.py').is_file():
+    bin_dir = base/'bin'
+else:
+    base = Path.home()/'Work/jellyplex'
+    bin_dir = Path.home()/'.local/bin'
+if not (bin_dir/'makemkv-automatic').is_file():
+    sys.exit('Install JellyPlex first: github.com/briannewbold/JellyPlex')
 automatic = bin_dir/'makemkv-automatic'
 mode = runpy.run_path(str(bin_dir/'makemkv_mode.py'))
 action, *args = sys.argv[1:]
 
+def live_iso(app, proc, dev):
+    # Workers already imaging at upgrade time only publish the stage.
+    if 'iso_progress' not in app:
+        return {}
+    try:
+        children = (proc/'task'/proc.name/'children').read_text().split()
+        for pid in children:
+            args = (proc.parent/pid/'cmdline').read_bytes().rstrip(b'\0').split(b'\0')
+            if len(args) >= 4 and args[0] == b'ddrescue' and args[-3] == os.fsencode(dev):
+                size = int(Path('/sys/class/block', Path(dev).name, 'size').read_text()) * 512
+                return app['iso_progress'](Path(os.fsdecode(args[-1])), size, b'-r2' in args)
+    except (OSError, ValueError):
+        pass
+    return {}
+
 def drives():
-    monitor = runpy.run_path(str(Path.home()/'Work/jellyplex/monitor.py'))
+    monitor = runpy.run_path(str(base/'monitor.py'))
     app = monitor['automatic']
     workers = list(monitor['processes']('makemkv-automatic'))
     running = any(b'--watch' not in argv for _, argv in workers)
@@ -27,6 +49,8 @@ def drives():
             panel = next(x[10:] for x in env if x.startswith(b'MKV_PANEL='))
             state = json.loads(Path(os.fsdecode(panel)).read_text())
             states[dev].update(state)
+            if state.get('stage') == 'Recovering disc' and not state.get('isoTotal'):
+                states[dev].update(live_iso(app, proc, dev))
             if state.get('stage') == 'Ripping':
                 written = sum(f.stat().st_size for f in Path(state['work']).glob('*.mkv'))
                 states[dev]['written'] = written
@@ -36,7 +60,7 @@ def drives():
     results = Path('/run/jellyplex/results.json')
     idle = all(row['stage'] in ('Waiting for disc','Waiting for next disc') for row in states.values())
     return dict(running=running, canStop=background and idle, drives=list(states.values()), mode=mode['read'](),
-                rerip=mode['read_rerip'](), free=shutil.disk_usage(app['ROOT']).free,
+                recovery=mode['read_recovery'](), rerip=mode['read_rerip'](), free=shutil.disk_usage(app['ROOT']).free,
                 history=json.loads(results.read_text())[1][-6:][::-1] if results.exists() else [])
 
 if action == 'status':
@@ -44,11 +68,15 @@ if action == 'status':
 elif action == 'queue':
     progress = runpy.run_path(str(bin_dir/'makemkv-progress'))
     progress['draw']()
-    print(json.dumps(progress['render'].__globals__['gui_status']))
+    status = progress['render'].__globals__['gui_status']
+    status['choices'] = [dict(key=key, title=value[0]) for key,value in progress['cfg']['choices'].items()]
+    print(json.dumps(status))
 elif action == 'mode':
     mode['save'](args[0])
 elif action == 'rerip':
     mode['save_rerip'](args[0])
+elif action == 'recovery':
+    mode['save_recovery'](*args)
 elif action == 'rescue':
     if not mode['rescue_state'](*args):
         sys.exit('This request has expired or was already answered.')

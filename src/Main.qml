@@ -10,7 +10,7 @@ ApplicationWindow {
     minimumWidth: 640
     minimumHeight: 460
     visible: true
-    title: "Discport"
+    title: "JellyPlex Rip"
     color: theme.background
 
     Material.theme: theme.light ? Material.Light : Material.Dark
@@ -31,6 +31,7 @@ ApplicationWindow {
     function gb(n) { return (Number(n||0)/1e9).toLocaleString(Qt.locale(),'f',1)+" GB" }
     function toggleMode() { backend.run("mode",[s.mode==="movies"?"episodes":"movies"]) }
     function repeatMode() { backend.run("rerip",[s.rerip==="enabled"?"disabled":"enabled"]) }
+    Shortcut { sequence: "I"; onActivated: recoveryButton.clicked() }
     Shortcut { sequence: "M"; onActivated: win.toggleMode() }
     Shortcut { sequence: "R"; onActivated: win.repeatMode() }
     Shortcut { sequence: "D"; onActivated: destination.open() }
@@ -103,7 +104,7 @@ ApplicationWindow {
             RowLayout {
                 spacing: 12
                 Image { source: "qrc:/discport.svg"; sourceSize: Qt.size(48,48) }
-                Heading { text: "Discport"; font.pointSize: 21; objectName: "brand" }
+                Heading { text: "JellyPlex Rip"; font.pointSize: 21; objectName: "brand" }
                 Item { Layout.fillWidth: true }
                 Caption { text: qsTr("%1 free locally").arg(win.gb(win.s.free)) }
                 ActionButton { text: qsTr("Shortcuts"); onClicked: help.open() }
@@ -118,7 +119,7 @@ ApplicationWindow {
             }
             RowLayout {
                 spacing: 8
-                Heading { text: qsTr("Disc drives"); Layout.fillWidth: true }
+                Heading { text: qsTr("Disc drives"); Layout.fillWidth: true; visible: win.width>=760 }
                 ActionButton {
                     text: qsTr("Movies"); primary: win.s.mode==="movies"
                     onClicked: backend.run("mode",["movies"])
@@ -130,6 +131,14 @@ ApplicationWindow {
                 ActionButton {
                     text: win.s.rerip==="enabled"?qsTr("Re-rip on"):qsTr("Re-rip off")
                     onClicked: win.repeatMode()
+                }
+                ActionButton {
+                    id: recoveryButton
+                    primary: win.s.recovery==="enabled"
+                    text: primary?qsTr("Recovery on"):qsTr("Recovery off")
+                    ToolTip.visible: hovered
+                    ToolTip.text: qsTr("Create a temporary ISO before ripping each new disc")
+                    onClicked: backend.run("recovery",[primary?"disabled":"enabled"])
                 }
             }
             RowLayout {
@@ -205,6 +214,15 @@ ApplicationWindow {
                                 visible: card.d.stage==="Ripping"
                                 text: qsTr("%1%   ·   %2 of %3   ·   %4 MB/s").arg(Math.round((card.d.fraction||0)*100)).arg(win.gb(card.d.written)).arg(win.gb(card.d.size)).arg(((card.d.written||0)/Math.max(1,card.d.elapsed||1)/1e6).toFixed(1))
                             }
+                            Caption {
+                                objectName: "isoProgress"
+                                visible: card.d.stage==="Recovering disc" && !!card.d.isoTotal
+                                Layout.fillWidth: true
+                                Layout.minimumWidth: 0
+                                wrapMode: Text.Wrap
+                                elide: Text.ElideNone
+                                text: visible ? (100*card.d.fraction).toFixed(1)+"%   ·   "+card.d.isoStats+"\n"+card.d.isoDetail : ""
+                            }
                             RowLayout {
                                 visible: card.rescue
                                 ActionButton { text: qsTr("Recover disc"); primary: true; onClicked: backend.run("rescue",[card.d.request,"yes"]) }
@@ -267,6 +285,50 @@ ApplicationWindow {
                     }
                 }
             }
+            ActionButton {
+                id: activityToggle
+                objectName: "activityToggle"
+                checkable: true
+                text: (checked ? "▾  " : "▸  ") + qsTr("Activity")
+                Accessible.name: qsTr("Activity")
+            }
+            Rectangle {
+                visible: activityToggle.checked
+                Layout.fillWidth: true
+                implicitHeight: 220
+                radius: theme.radius
+                color: "#0b1016"
+                border.color: win.line
+                ListView {
+                    id: activityLog
+                    objectName: "activityLog"
+                    anchors.fill: parent
+                    anchors.margins: 10
+                    clip: true
+                    spacing: 4
+                    model: backend.activity
+                    boundsBehavior: Flickable.StopAtBounds
+                    ScrollBar.vertical: ScrollBar { id: activityBar; onPressedChanged: if (!pressed) activityLog.follow = activityLog.atYEnd }
+                    property bool follow: true
+                    onContentYChanged: if (moving || dragging || activityBar.pressed) follow = atYEnd
+                    onMovementEnded: follow = atYEnd
+                    function tail() {
+                        if (visible && follow) positionViewAtEnd()
+                    }
+                    onCountChanged: Qt.callLater(tail)
+                    onVisibleChanged: Qt.callLater(tail)
+                    delegate: Text {
+                        required property string display
+                        width: activityLog.width - 16
+                        font.family: "monospace"
+                        font.pixelSize: 14
+                        color: "#b6f5d1"
+                        textFormat: Text.PlainText
+                        wrapMode: Text.Wrap
+                        text: display
+                    }
+                }
+            }
             Heading { text: qsTr("Recent rips"); visible: !!win.s.history?.length }
             Repeater {
                 model: win.s.history || []
@@ -295,10 +357,18 @@ ApplicationWindow {
             Label {
                 Layout.preferredWidth: 380
                 wrapMode: Text.Wrap
-                text: qsTr("Applies to queued and future rips. Active transfers finish as started. Mac copies pause below 5 GB free.")
+                text: qsTr("Applies to queued and future rips. Active transfers finish as started. SMB copies pause below 5 GB free.")
             }
-            ActionButton { text: "JellyPlex 1TB + Mac Rips"; primary: win.t.destination==="mac"; onClicked: { backend.run("destination",["1"]); destination.close() } }
-            ActionButton { text: qsTr("JellyPlex 1TB only"); primary: win.t.destination==="movies"; onClicked: { backend.run("destination",["2"]); destination.close() } }
+            Repeater {
+                model: win.t.choices || []
+                delegate: ActionButton {
+                    required property int index
+                    required property var modelData
+                    text: modelData.title
+                    primary: win.t.destination===modelData.key
+                    onClicked: { backend.run("destination",[String(index+1)]); destination.close() }
+                }
+            }
         }
     }
     Popup {
@@ -325,6 +395,7 @@ ApplicationWindow {
                 model: [
                     { keys: "Space", action: qsTr("Start ripping or transfer now") },
                     { keys: "M", action: qsTr("Switch rip mode") },
+                    { keys: "I", action: qsTr("Toggle recovery") },
                     { keys: "R", action: qsTr("Toggle re-rip") },
                     { keys: "D", action: qsTr("Destination") },
                     { keys: "?", action: qsTr("Show or hide the shortcuts") },

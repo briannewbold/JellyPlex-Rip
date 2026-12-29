@@ -1,4 +1,4 @@
-// discport — one line on what it does.
+// JellyPlex Rip
 
 #include <QGuiApplication>
 #include <QIcon>
@@ -17,6 +17,7 @@
 int main(int argc, char *argv[]) {
     QGuiApplication app(argc, argv);
     app.setApplicationName("discport");
+    app.setApplicationDisplayName("JellyPlex Rip");
     app.setApplicationVersion("0.1.0");
 
     // Matches the window to discport.desktop, so the compositor (Wayland app_id)
