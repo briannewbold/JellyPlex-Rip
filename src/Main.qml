@@ -243,7 +243,8 @@ ApplicationWindow {
                         id: card
                         required property var modelData
                         readonly property var d: modelData
-                        readonly property bool rescue: d.stage==="Rescue?"
+                        readonly property bool resuming: d.stage==="Resume?"
+                        readonly property bool rescue: resuming || d.stage==="Rescue?"
                         readonly property bool idle: d.stage.startsWith("Waiting for") && d.stage!=="Waiting for drive status"
                         Layout.fillWidth: true
                         Layout.minimumWidth: 0
@@ -313,8 +314,8 @@ ApplicationWindow {
                             }
                             RowLayout {
                                 visible: card.rescue
-                                ActionButton { text: qsTr("Recover disc"); primary: true; onClicked: backend.run("rescue",[card.d.request,"yes"]) }
-                                ActionButton { text: qsTr("Eject"); onClicked: backend.run("rescue",[card.d.request,"no"]) }
+                                ActionButton { text: card.resuming ? qsTr("Resume") : qsTr("Recover disc"); primary: true; onClicked: backend.run("rescue",[card.d.request,"yes"]) }
+                                ActionButton { text: card.resuming ? qsTr("Delete and restart") : qsTr("Eject"); onClicked: backend.run("rescue",[card.d.request,card.resuming ? "fresh" : "no"]) }
                             }
                         }
                     }

@@ -31,6 +31,8 @@ Dashboard URLs appear at the top of the window. Use localhost on the ripping com
 
 ## Progress
 
+With a resume-capable JellyPlex worker, a matching saved image prompts for 30 seconds. **Resume** is the default. **Delete and restart** removes the previous recovery. Open **Settings · Recovery storage** on the dashboard to clear inactive images.
+
 Expand **Activity** below Transfers for the last 1,000 session entries. During ISO creation each drive shows recovered bytes, elapsed time, average speed and estimated time for the first pass. Damaged sectors can add considerable retry time. The percentage measures readable data copied, so it may finish below 100%.
 
 ## Shortcuts
