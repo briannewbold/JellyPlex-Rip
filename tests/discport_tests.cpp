@@ -444,13 +444,14 @@ private slots:
         backend.update("status",R"({"drives":[{"drive":"/dev/sr0","stage":"Rescue?"}]})");
         backend.update("status",R"({"drives":[{"drive":"sr0","stage":"Recovering disc","message":"Creating temporary ISO","isoTotal":4000000000,"fraction":0.25,"isoStats":"1 of 4 GB written","isoDetail":"First pass ETA 0:05:00"}]})");
         QVERIFY(item(window->contentItem(), "dashboardUrl"));
-        backend.update("status",R"({"mode":"episodes","recovery":"disabled","rerip":"enabled","drives":[{"drive":"sr0","stage":"Recovering disc","scan_mode":"movies","recovery":"enabled","rerip":"disabled","isoTotal":4000000000,"fraction":0.25,"isoStats":"1 of 4 GB written","isoDetail":"First pass ETA 0:05:00"}]})");
+        backend.update("status",R"({"mode":"episodes","recovery":"disabled","rerip":"enabled","drives":[{"drive":"sr0","stage":"Recovering disc","scan_mode":"movies","recovery":"enabled","rerip":"disabled","isoTotal":4000000000,"fraction":0.25,"isoStats":"1 of 4 GB written","isoRate":"0 B/s recovered · 42.0 kB/s checked","isoDetail":"First pass ETA 0:05:00"}]})");
         auto *plan = item(window->contentItem(), "discPlan");
         QVERIFY(plan && plan->isVisible());
         QCOMPARE(plan->property("text").toString(), QString("Movies  ·  Re-rip off  ·  Recovery on"));
         auto *progress = item(window->contentItem(), "isoProgress");
         QVERIFY(progress && progress->isVisible());
         QVERIFY(progress->property("text").toString().contains("25.0%"));
+        QVERIFY(progress->property("text").toString().contains("42.0 kB/s checked"));
         QVERIFY(progress->property("text").toString().contains("0:05:00"));
         auto *toggle = item(window->contentItem(), "activityToggle");
         auto *log = item(window->contentItem(), "activityLog");

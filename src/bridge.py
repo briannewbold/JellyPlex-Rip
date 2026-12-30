@@ -62,6 +62,16 @@ def drives():
                 states[dev]['elapsed'] = time.monotonic()-state['start']
         except (StopIteration, OSError, ValueError, KeyError):
             continue
+    # The monitor samples jobs already imaging when the worker is upgraded.
+    try:
+        stamp, rates = json.loads(Path('/run/jellyplex/iso-rates.json').read_text())
+        if 0 <= time.monotonic() - stamp < 10:
+            for dev, (size, rate) in rates.items():
+                row = states.get(dev, {})
+                if row.get('stage') == 'Recovering disc' and size == row.get('isoTotal'):
+                    row.setdefault('isoRate', rate)
+    except (OSError, ValueError, TypeError, AttributeError):
+        pass
     results = Path('/run/jellyplex/results.json')
     idle = all(row['stage'] in ('Waiting for disc','Waiting for next disc') for row in states.values())
     touch = (base/'touch.html').is_file() and not Path('/etc/jellyplex/touch-disabled').is_file()

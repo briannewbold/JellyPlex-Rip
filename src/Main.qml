@@ -310,7 +310,7 @@ ApplicationWindow {
                                 Layout.minimumWidth: 0
                                 wrapMode: Text.Wrap
                                 elide: Text.ElideNone
-                                text: visible ? (100*card.d.fraction).toFixed(1)+"%   ·   "+card.d.isoStats+"\n"+card.d.isoDetail : ""
+                                text: visible ? (100*card.d.fraction).toFixed(1)+"%   ·   "+card.d.isoStats+"\n"+(card.d.isoRate ? card.d.isoRate+"\n" : "")+card.d.isoDetail : ""
                             }
                             RowLayout {
                                 visible: card.rescue
