@@ -8,11 +8,11 @@ When MakeMKV Automatic is open, JellyPlex Rip shares its workers. Otherwise choo
 
 First install or update [JellyPlex](https://github.com/briannewbold/JellyPlex#install) on the same computer. The desktop package uses its MakeMKV workers, transfer settings and monitor service. It does not install media servers or change your storage configuration.
 
-Download the **discport** package from [Releases](https://github.com/briannewbold/JellyPlex-Rip/releases/latest) and its matching SHA256SUMS file. From the download directory for version 1.0.1, run
+Download the **discport** package from [Releases](https://github.com/briannewbold/JellyPlex-Rip/releases/latest) and its matching SHA256SUMS file. From the download directory for version 1.1.0, run
 
 ```sh
 sha256sum -c SHA256SUMS
-sudo pacman -U ./discport-1.0.1-1-x86_64.pkg.tar.zst
+sudo pacman -U ./discport-1.1.0-1-x86_64.pkg.tar.zst
 ```
 
 Open **JellyPlex Rip** in the launcher. This is a community build for Arch and Omarchy. Check GitHub Releases for updates.
@@ -23,6 +23,12 @@ The installer and JellyPlex Rip share a single optional GitHub star prompt per d
 
 When the standard local [JellyPlex Touch](https://github.com/briannewbold/JellyPlex/blob/main/TOUCH.md) dashboard is installed, **Touch** opens its authenticated interface in your browser. The two clients use the same MakeMKV supervisor, drive panels and transfer service. If Touch pauses automatic ripping, use Touch to start a loaded disc manually or re-enable automatic mode. Closing either interface leaves active jobs alone. Earlier JellyPlex installations work without Touch.
 
+## Drive settings and dashboard links
+
+With the updated JellyPlex workers, Movies/Episodes, Re-rip and Recovery are captured when each drive starts a disc. Changing the controls sets the defaults for subsequent discs. Active cards display the settings for their own jobs, including during recovery and while another drive scans. The destination can still change until the transfer is finalized.
+
+Dashboard URLs appear at the top of the window. Use localhost on the ripping computer and the appropriate network address on other devices. If the transfer process restricts access to its file descriptors, the queue stays visible and progress refreshes automatically. Run the app as your normal desktop user.
+
 ## Progress
 
 Expand **Activity** below Transfers for the last 1,000 session entries. During ISO creation each drive shows recovered bytes, elapsed time, average speed and estimated time for the first pass. Damaged sectors can add considerable retry time. The percentage measures readable data copied, so it may finish below 100%.
@@ -32,7 +38,7 @@ Expand **Activity** below Transfers for the last 1,000 session entries. During I
 | Key | Action |
 | --- | --- |
 | Space | Start automatic ripping if stopped, otherwise start the transfer service |
-| M | Switch between movies and episodes for new scans |
+| M | Switch between movies and episodes for new discs |
 | R | Toggle automatic re-ripping |
 | I | Toggle Recovery for new discs. When on, create a temporary ISO before scanning and ripping. |
 | D | Choose the transfer destination |

@@ -34,8 +34,13 @@ def drives():
     app = monitor['automatic']
     workers = list(monitor['processes']('makemkv-automatic'))
     running = any(b'--watch' not in argv for _, argv in workers)
-    background = any(b'MKV_HEADLESS=1' in (proc/'environ').read_bytes().split(b'\0')
-                     for proc, argv in workers if b'--watch' not in argv)
+    background = False
+    for proc, argv in workers:
+        if b'--watch' not in argv:
+            try:
+                background |= b'MKV_HEADLESS=1' in (proc/'environ').read_bytes().split(b'\0')
+            except OSError:
+                continue
     states = {dev:dict(drive=dev, stage='Starting…' if running else 'Stopped')
               for dev in sorted(app['devices']())}
     for proc, argv in workers:
@@ -61,7 +66,8 @@ def drives():
     idle = all(row['stage'] in ('Waiting for disc','Waiting for next disc') for row in states.values())
     touch = (base/'touch.html').is_file() and not Path('/etc/jellyplex/touch-disabled').is_file()
     paused = touch and Path('/var/lib/jellyplex/automatic-paused').is_file()
-    return dict(touch=touch, paused=paused, running=running, canStop=background and idle, drives=list(states.values()), mode=mode['read'](),
+    urls = mode['dashboard_urls']() if 'dashboard_urls' in mode else ['https://localhost:8443/']
+    return dict(dashboardUrls=urls, touch=touch, paused=paused, running=running, canStop=background and idle, drives=list(states.values()), mode=mode['read'](),
                 recovery=mode['read_recovery'](), rerip=mode['read_rerip'](), free=shutil.disk_usage(app['ROOT']).free,
                 history=json.loads(results.read_text())[1][-6:][::-1] if results.exists() else [])
 

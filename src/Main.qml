@@ -115,6 +115,27 @@ ApplicationWindow {
                 }
                 ActionButton { text: qsTr("Shortcuts"); onClicked: help.open() }
             }
+            Flow {
+                objectName: "dashboardLinks"
+                Layout.fillWidth: true
+                Layout.preferredHeight: childrenRect.height
+                spacing: 12
+                Caption { text: qsTr("Dashboard URLs") }
+                Repeater {
+                    model: win.s.dashboardUrls || ["https://localhost:8443/"]
+                    delegate: Label {
+                        required property string modelData
+                        objectName: "dashboardUrl"
+                        font.pointSize: 10
+                        textFormat: Text.PlainText
+                        text: modelData
+                        font.underline: true
+                        color: theme.accent
+                        TapHandler { onTapped: Qt.openUrlExternally(parent.modelData) }
+                        HoverHandler { cursorShape: Qt.PointingHandCursor }
+                    }
+                }
+            }
             ColumnLayout {
                 id: starOffer
                 objectName: "starOffer"
@@ -191,6 +212,11 @@ ApplicationWindow {
             }
             Caption {
                 Layout.fillWidth: true
+                wrapMode: Text.Wrap
+                text: qsTr("Changes apply to new discs. Each drive keeps its settings until the job finishes.")
+            }
+            Caption {
+                Layout.fillWidth: true
                 visible: win.s.paused===true
                 text: qsTr("Automatic ripping paused. Start a disc or resume in Touch.")
             }
@@ -256,6 +282,15 @@ ApplicationWindow {
                                     }
                                 }
                             }
+                            Caption {
+                                objectName: "discPlan"
+                                visible: !card.idle && !!card.d.scan_mode && !!card.d.rerip && !!card.d.recovery
+                                Layout.fillWidth: true
+                                wrapMode: Text.Wrap
+                                text: [card.d.scan_mode==="episodes"?qsTr("Episodes"):qsTr("Movies"),
+                                       card.d.rerip==="enabled"?qsTr("Re-rip on"):qsTr("Re-rip off"),
+                                       card.d.recovery==="enabled"?qsTr("Recovery on"):qsTr("Recovery off")].join("  ·  ")
+                            }
                             Meter { visible: !card.idle && !card.rescue; fraction: card.d.fraction || 0 }
                             Caption {
                                 Layout.fillWidth: true
@@ -318,7 +353,7 @@ ApplicationWindow {
                         Layout.fillWidth: true
                         textFormat: Text.PlainText
                         wrapMode: Text.Wrap
-                        text: win.t.active?win.t.stage+"  ·  "+win.t.active:win.t.online===false?qsTr("Storage unavailable"):win.t.queue?.length?qsTr("Ready to transfer"):qsTr("Waiting for completed rips")
+                        text: win.t.active?win.t.stage+"  ·  "+win.t.active:win.t.online===false?qsTr("Storage unavailable"):win.t.stage==="Transfer progress unavailable"?qsTr("Transfer progress unavailable"):win.t.queue?.length?qsTr("Ready to transfer"):qsTr("Waiting for completed rips")
                     }
                     Meter { visible: !!win.t.active; fraction: win.t.fraction || 0 }
                     Caption {
@@ -410,7 +445,7 @@ ApplicationWindow {
             Label {
                 Layout.preferredWidth: 380
                 wrapMode: Text.Wrap
-                text: qsTr("Applies to queued and future rips. Active transfers finish as started. SMB copies pause below 5 GB free.")
+                text: qsTr("Changes apply to active and queued transfers. The local copy is always verified. SMB requires 5 GB free.")
             }
             Repeater {
                 model: win.t.choices || []
