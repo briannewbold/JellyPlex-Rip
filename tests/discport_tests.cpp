@@ -169,6 +169,40 @@ class DiscportTests : public QObject {
 private slots:
     void initTestCase() { qputenv("DISCPORT_TEST","1"); QQuickStyle::setStyle("Material"); }
 
+    void starRequiresOptIn() {
+        Backend backend;
+        QTemporaryDir temp;
+        QVERIFY(temp.isValid());
+        auto oldPath = qgetenv("PATH");
+        auto oldState = qgetenv("XDG_STATE_HOME");
+        auto restore = qScopeGuard([&] {
+            qputenv("DISCPORT_TEST","1");
+            qputenv("PATH", oldPath);
+            if (oldState.isNull()) qunsetenv("XDG_STATE_HOME");
+            else qputenv("XDG_STATE_HOME", oldState);
+        });
+        const auto gh = temp.filePath("gh");
+        QVERIFY(write(gh, "#!/bin/sh\necho \"$*\" >> \"$XDG_STATE_HOME/calls\"\n"));
+        QVERIFY(QFile::setPermissions(gh, QFile::ReadOwner | QFile::ExeOwner));
+        QVERIFY(qputenv("PATH", temp.path().toUtf8()));
+        QVERIFY(qputenv("XDG_STATE_HOME", temp.path().toUtf8()));
+        qunsetenv("DISCPORT_TEST");
+        QVERIFY(backend.claimStarPrompt());
+        QVERIFY(!backend.claimStarPrompt());
+        QFile calls(temp.filePath("calls"));
+        QVERIFY(!calls.exists());
+        QSignalSpy result(&backend, &Backend::starFinished);
+        backend.run("star");
+        QTRY_COMPARE(result.size(), 1);
+        QVERIFY(result.first().first().toBool());
+        QVERIFY(calls.open(QIODevice::ReadOnly));
+        QCOMPARE(calls.readAll().trimmed(), QByteArray("api --hostname github.com --method PUT user/starred/briannewbold/JellyPlex"));
+        QVERIFY(QFile::remove(gh));
+        backend.run("star");
+        QTRY_COMPARE(result.size(), 2);
+        QVERIFY(!result.last().first().toBool());
+    }
+
     void activityTracksChanges() {
         Backend backend;
         const auto status = R"({"drives":[{"drive":"sr0","stage":"Scanning"}]})";

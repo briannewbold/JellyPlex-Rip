@@ -1,5 +1,6 @@
 #include "backend.h"
 #include <QFile>
+#include <QDir>
 #include <QTime>
 #include <QJsonDocument>
 #include <QProcess>
@@ -99,6 +100,14 @@ void Backend::update(const QString &action, const QByteArray &json) {
     emit changed();
 }
 
+bool Backend::claimStarPrompt() {
+    if (qEnvironmentVariableIsSet("OMARCHY_LOOK_SCREENSHOT") || qEnvironmentVariableIsSet("DISCPORT_TEST"))
+        return false;
+    const auto root = qEnvironmentVariable("XDG_STATE_HOME", QDir::homePath() + "/.local/state");
+    QDir state(root + "/jellyplex");
+    return !root.isEmpty() && state.mkpath(".") && state.mkdir("star-offered");
+}
+
 void Backend::run(QString action, QStringList args) {
     if (qEnvironmentVariableIsSet("OMARCHY_LOOK_SCREENSHOT") &&
         (qEnvironmentVariableIsSet("DISCPORT_PREVIEW") || (action!="status" && action!="queue"))) return;
@@ -111,6 +120,11 @@ void Backend::run(QString action, QStringList args) {
     auto lock = std::make_shared<QEventLoopLocker>();
     auto finish = [this,p,action,lock](int code) {
         busy.remove(action);
+        if (action == "star") {
+            emit starFinished(code == 0 && p->exitStatus() == QProcess::NormalExit);
+            p->deleteLater();
+            return;
+        }
         const auto priorError = errors.value(action);
         if (code) {
             const auto msg = QString::fromUtf8(p->readAllStandardError()).trimmed().section('\n',-1);
@@ -132,5 +146,9 @@ void Backend::run(QString action, QStringList args) {
         if (err==QProcess::FailedToStart) finish(1);
     });
     QTimer::singleShot(15000,p,[p]{p->kill();});
+    if (action == "star") {
+        p->start("gh", {"api", "--hostname", "github.com", "--method", "PUT", "user/starred/briannewbold/JellyPlex"});
+        return;
+    }
     p->start("/usr/bin/python",QStringList{"-I","-c",QString::fromUtf8(bridge.readAll()),action}+args);
 }

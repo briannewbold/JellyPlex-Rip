@@ -8,14 +8,16 @@ When MakeMKV Automatic is open, JellyPlex Rip shares its workers. Otherwise choo
 
 First install or update [JellyPlex](https://github.com/briannewbold/JellyPlex#install) on the same computer. The desktop package uses its MakeMKV workers, transfer settings and monitor service. It does not install media servers or change your storage configuration.
 
-Download the **discport** package from [Releases](https://github.com/briannewbold/JellyPlex-Rip/releases/latest) and its matching SHA256SUMS file. From the download directory for version 1.0.0, run
+Download the **discport** package from [Releases](https://github.com/briannewbold/JellyPlex-Rip/releases/latest) and its matching SHA256SUMS file. From the download directory for version 1.0.1, run
 
 ```sh
 sha256sum -c SHA256SUMS
-sudo pacman -U ./discport-1.0.0-1-x86_64.pkg.tar.zst
+sudo pacman -U ./discport-1.0.1-1-x86_64.pkg.tar.zst
 ```
 
 Open **JellyPlex Rip** in the launcher. This is a community build for Arch and Omarchy. Check GitHub Releases for updates.
+
+The installer and JellyPlex Rip share a single optional GitHub star prompt per desktop user. Accepting stars [JellyPlex](https://github.com/briannewbold/JellyPlex) with your active GitHub CLI account. If unavailable, the repository opens in your browser so you can click **Star** yourself. Declining skips the request permanently for that user profile.
 
 ## Progress
 

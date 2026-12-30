@@ -109,6 +109,48 @@ ApplicationWindow {
                 Caption { text: qsTr("%1 free locally").arg(win.gb(win.s.free)) }
                 ActionButton { text: qsTr("Shortcuts"); onClicked: help.open() }
             }
+            ColumnLayout {
+                id: starOffer
+                objectName: "starOffer"
+                Layout.fillWidth: true
+                visible: false
+                property string status: "ask"
+                Component.onCompleted: visible = backend.claimStarPrompt()
+                Heading {
+                    visible: starOffer.status==="ask"
+                    text: qsTr("Mind giving the author a GitHub Star?")
+                }
+                Label {
+                    Layout.fillWidth: true
+                    wrapMode: Text.Wrap
+                    text: starOffer.status==="done" ? qsTr("Thanks for starring JellyPlex!") :
+                          starOffer.status==="manual" ? qsTr("Click Star on github.com/briannewbold/JellyPlex to finish.") :
+                          starOffer.status==="busy" ? qsTr("Contacting GitHub…") :
+                          qsTr("Star briannewbold/JellyPlex with your active GitHub CLI account. If that fails, the repository will open in your browser.")
+                }
+                RowLayout {
+                    visible: starOffer.status!=="busy"
+                    ActionButton {
+                        text: starOffer.status==="ask" ? qsTr("No thanks") : qsTr("Dismiss")
+                        onClicked: starOffer.visible = false
+                    }
+                    ActionButton {
+                        visible: starOffer.status==="ask"
+                        text: qsTr("Star on GitHub")
+                        onClicked: {
+                            starOffer.status = "busy"
+                            backend.run("star")
+                        }
+                    }
+                }
+                Connections {
+                    target: backend
+                    function onStarFinished(success) {
+                        starOffer.status = success ? "done" : "manual"
+                        if (!success) Qt.openUrlExternally("https://github.com/briannewbold/JellyPlex")
+                    }
+                }
+            }
             Label {
                 Layout.fillWidth: true
                 visible: text.length>0

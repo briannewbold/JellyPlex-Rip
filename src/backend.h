@@ -15,9 +15,11 @@ public:
     explicit Backend(QObject *parent = nullptr);
     QVariantMap state() const { return data; }
     QString error() const { return errors.values().join("\n"); }
+    Q_INVOKABLE bool claimStarPrompt();
     Q_INVOKABLE void run(QString action, QStringList args = {});
     void update(const QString &action, const QByteArray &json);
 signals:
+    void starFinished(bool success);
     void changed();
 private:
     QStringListModel log;
