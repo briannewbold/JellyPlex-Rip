@@ -19,6 +19,10 @@ Open **JellyPlex Rip** in the launcher. This is a community build for Arch and O
 
 The installer and JellyPlex Rip share a single optional GitHub star prompt per desktop user. Accepting stars [JellyPlex](https://github.com/briannewbold/JellyPlex) with your active GitHub CLI account. If unavailable, the repository opens in your browser so you can click **Star** yourself. Declining skips the request permanently for that user profile.
 
+## JellyPlex Touch
+
+When the standard local [JellyPlex Touch](https://github.com/briannewbold/JellyPlex/blob/main/TOUCH.md) dashboard is installed, **Touch** opens its authenticated interface in your browser. The two clients use the same MakeMKV supervisor, drive panels and transfer service. If Touch pauses automatic ripping, use Touch to start a loaded disc manually or re-enable automatic mode. Closing either interface leaves active jobs alone. Earlier JellyPlex installations work without Touch.
+
 ## Progress
 
 Expand **Activity** below Transfers for the last 1,000 session entries. During ISO creation each drive shows recovered bytes, elapsed time, average speed and estimated time for the first pass. Damaged sectors can add considerable retry time. The percentage measures readable data copied, so it may finish below 100%.

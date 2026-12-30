@@ -107,6 +107,12 @@ ApplicationWindow {
                 Heading { text: "JellyPlex Rip"; font.pointSize: 21; objectName: "brand" }
                 Item { Layout.fillWidth: true }
                 Caption { text: qsTr("%1 free locally").arg(win.gb(win.s.free)) }
+                ActionButton {
+                    objectName: "touchLauncher"
+                    visible: win.s.touch===true
+                    text: "Touch"
+                    onClicked: Qt.openUrlExternally("https://localhost:8443/touch")
+                }
                 ActionButton { text: qsTr("Shortcuts"); onClicked: help.open() }
             }
             ColumnLayout {
@@ -183,6 +189,11 @@ ApplicationWindow {
                     onClicked: backend.run("recovery",[primary?"disabled":"enabled"])
                 }
             }
+            Caption {
+                Layout.fillWidth: true
+                visible: win.s.paused===true
+                text: qsTr("Automatic ripping paused. Start a disc or resume in Touch.")
+            }
             RowLayout {
                 visible: win.s.canStop===true
                 Caption { text: qsTr("Watching for new discs in the background"); Layout.fillWidth: true }
@@ -241,7 +252,7 @@ ApplicationWindow {
                                     Heading {
                                         Layout.fillWidth: true
                                         Layout.minimumWidth: 0
-                                        text: card.idle?qsTr("Waiting for disc"):card.d.name || card.d.stage
+                                        text: card.idle?(card.d.media===4?qsTr("Disc detected"):qsTr("Waiting for disc")):card.d.name || card.d.stage
                                     }
                                 }
                             }

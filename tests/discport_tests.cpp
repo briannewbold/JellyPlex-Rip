@@ -437,6 +437,10 @@ private slots:
         QVERIFY(QTest::qWaitForWindowActive(window));
 
         QVERIFY(item(window->contentItem(), "brand"));
+        auto *touch = item(window->contentItem(), "touchLauncher");
+        QVERIFY(touch && !touch->isVisible());
+        backend.update("status",R"({"touch":true,"paused":true})");
+        QTRY_VERIFY(touch->isVisible());
         backend.update("status",R"({"drives":[{"drive":"/dev/sr0","stage":"Rescue?"}]})");
         backend.update("status",R"({"drives":[{"drive":"sr0","stage":"Recovering disc","message":"Creating temporary ISO","isoTotal":4000000000,"fraction":0.25,"isoStats":"1 of 4 GB written","isoDetail":"First pass ETA 0:05:00"}]})");
         auto *progress = item(window->contentItem(), "isoProgress");

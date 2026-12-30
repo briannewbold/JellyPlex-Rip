@@ -59,7 +59,9 @@ def drives():
             continue
     results = Path('/run/jellyplex/results.json')
     idle = all(row['stage'] in ('Waiting for disc','Waiting for next disc') for row in states.values())
-    return dict(running=running, canStop=background and idle, drives=list(states.values()), mode=mode['read'](),
+    touch = (base/'touch.html').is_file() and not Path('/etc/jellyplex/touch-disabled').is_file()
+    paused = touch and Path('/var/lib/jellyplex/automatic-paused').is_file()
+    return dict(touch=touch, paused=paused, running=running, canStop=background and idle, drives=list(states.values()), mode=mode['read'](),
                 recovery=mode['read_recovery'](), rerip=mode['read_rerip'](), free=shutil.disk_usage(app['ROOT']).free,
                 history=json.loads(results.read_text())[1][-6:][::-1] if results.exists() else [])
 
