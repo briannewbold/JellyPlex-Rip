@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=JellyPlex Stream
+Comment=Record USB capture card video to MKV
+Comment[da]=Optag video fra USB-optagekort til MKV
+Exec=jellyplex-stream
+Icon=jellyplex-stream
+Terminal=false
+Categories=AudioVideo;Recorder;
+StartupWMClass=jellyplex-stream

@@ -2,6 +2,8 @@
 
 A native Qt Quick front end for the local JellyPlex installation. Open JellyPlex Rip from the Omarchy launcher. It follows the current desktop theme and shows both optical drives, recovery decisions, the active transfer, queued files and recent disc results.
 
+[JellyPlex Stream](JellyPlex-Stream/) is the standalone companion app for USB capture-card preview, local MKV recording, and archiving to the 1 TB drive.
+
 When MakeMKV Automatic is open, JellyPlex Rip shares its workers. Otherwise choose **Start ripping** to start the same supervisor as a background user service. Insert discs after starting. Closing JellyPlex Rip leaves jobs running. To switch from background supervision to the original terminal supervisor, wait until the drives are idle and choose **Stop watching** before opening MakeMKV Automatic. MakeMKV Transfers is an optional monitor. Neither terminal window needs to be open.
 
 ## Install on Omarchy (x86-64)

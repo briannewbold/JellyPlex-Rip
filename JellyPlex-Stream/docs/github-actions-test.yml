@@ -1,0 +1,16 @@
+name: JellyPlex Stream
+on:
+  pull_request:
+    paths: [JellyPlex-Stream/**, .github/workflows/stream.yml]
+  push:
+    paths: [JellyPlex-Stream/**, .github/workflows/stream.yml]
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    container: archlinux:latest
+    steps:
+      - run: pacman -Syu --noconfirm --needed git base-devel cmake qt6-base qt6-declarative qt6-svg ffmpeg dbus ttf-dejavu
+      - uses: actions/checkout@v4
+      - run: dbus-run-session -- JellyPlex-Stream/bin/test
